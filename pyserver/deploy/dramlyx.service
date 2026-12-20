@@ -1,0 +1,23 @@
+[Unit]
+Description=dramlyx downloader (python)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/dramlyx
+EnvironmentFile=/opt/dramlyx/.env
+ExecStart=/usr/bin/python3 /opt/dramlyx/run.py
+Restart=always
+RestartSec=5
+User=dramlyx
+Group=dramlyx
+# 一部剧下落时会有几十个连接 + 大文件，句柄别卡在默认 1024
+LimitNOFILE=65535
+# 让 Python 的 print 立刻进 journal，不要缓冲
+Environment=PYTHONUNBUFFERED=1
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

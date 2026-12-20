@@ -1,0 +1,5 @@
+# 核心功能零第三方依赖：只用 Python 3.9+ 标准库 + 系统里的 ffmpeg。
+# 留这个文件是为了让部署脚本/pip 工具不报错。
+#
+# 可选：只有「保存到服务器」里选了 SFTP 类型才需要它（WebDAV / FTP / 同款程序都不用）
+#   pip install paramiko

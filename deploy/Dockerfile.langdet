@@ -1,0 +1,58 @@
+# 语种识别专用镜像：whisper.cpp + ffmpeg + 本项目脚本。
+#
+# 为什么单独一个 Dockerfile：主镜像（deploy/Dockerfile）要保证「零第三方依赖、
+# 一定能起来」，而 whisper.cpp 要编译、要 74MB 模型，塞进去会让主镜像的构建
+# 多出一堆失败点。所以拆开：服务照旧用主镜像，语种检测用这个。
+#
+# 构建（在项目根）：
+#   docker build -f deploy/Dockerfile.langdet -t dramlyx-langdet .
+#
+# 先自检：
+#   docker run --rm -v "$PWD/data:/data" -v "$PWD/models:/models" dramlyx-langdet --selftest
+#
+# 跑整个档案库（--dry 只看不改）：
+#   docker run --rm -v "$PWD/data:/data" -v "$PWD/models:/models" dramlyx-langdet --lib --dry
+#
+# 模型不进镜像（74MB，和代码解耦，换模型不用重建）：
+#   curl -L -o models/ggml-tiny.bin \
+#     https://hf-mirror.com/ggerganov/whisper.cpp/resolve/main/ggml-tiny.bin
+
+# ---------- 编译 whisper.cpp ----------
+FROM debian:bookworm-slim AS wc
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      git cmake build-essential ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
+# 静态链接：运行时不用再带 libwhisper.so / libggml.so 一堆文件。
+# 只编 whisper-cli 一个目标，比全量编译快很多。
+RUN git clone --depth 1 https://github.com/ggerganov/whisper.cpp /src \
+ && cmake -S /src -B /src/build -DCMAKE_BUILD_TYPE=Release \
+      -DBUILD_SHARED_LIBS=OFF -DWHISPER_BUILD_TESTS=OFF \
+ && cmake --build /src/build -j"$(nproc)" --target whisper-cli
+
+# ---------- 运行镜像 ----------
+FROM python:3.12-slim
+ENV TZ=Asia/Shanghai \
+    PYTHONUNBUFFERED=1
+
+# ffmpeg 抽音频；libgomp1 是 whisper 的 OpenMP 运行时，缺了会「找不到共享库」
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ffmpeg ca-certificates tzdata libgomp1 \
+ && rm -rf /var/lib/apt/lists/* \
+ && ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo "$TZ" > /etc/timezone
+
+COPY --from=wc /src/build/bin/whisper-cli /usr/local/bin/whisper-cli
+
+WORKDIR /app
+COPY pyserver /app/pyserver
+COPY web/index.html /app/web/index.html
+COPY scripts /app/scripts
+
+# 脚本本身零第三方依赖：不用装 numpy / pywhispercpp，走 whisper-cli 这条路。
+ENV DRAMLYX_DATA=/data \
+    WHISPER_MODEL=/models/ggml-tiny.bin \
+    WHISPER_CLI=/usr/local/bin/whisper-cli
+
+VOLUME ["/data"]
+ENTRYPOINT ["python", "/app/scripts/lang_detect.py"]
+CMD ["--selftest"]

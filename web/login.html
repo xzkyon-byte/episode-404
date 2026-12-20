@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 · EPISODE 404</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050507'/%3E%3Crect x='6' y='8' width='20' height='16' rx='2.5' fill='none' stroke='%23e8edf2' stroke-width='2'/%3E%3Cpath d='M13.5 12.5L21 16l-7.5 3.5z' fill='%23ff003c'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#050507; --panel:#0d0f12; --panel2:#151920; --line:#262c35;
+    --fg:#e8edf2; --muted:#717984; --accent:#ff003c; --accent2:#ff4d73;
+    --cyan:#00e5ff; --ok:#39ff88; --warn:#ffb020; --err:#ff3c5c;
+    --accent-dim:#2a0d14; --accent-line:#7a2030; --accent-soft:#ff8fa6;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--fg);
+    font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:24px;
+    -webkit-font-smoothing:antialiased;overflow:hidden;
+  }
+  /* 背景：一层网格 + 两团品牌色辉光，静止的，别晃眼 */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(circle at 50% 42%,#000 0%,transparent 78%);
+    -webkit-mask-image:radial-gradient(circle at 50% 42%,#000 0%,transparent 78%);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;
+    background:
+      radial-gradient(420px 300px at 22% 12%,rgba(255,0,60,.16),transparent 70%),
+      radial-gradient(520px 340px at 82% 88%,rgba(0,229,255,.09),transparent 70%);
+  }
+  .lf-wrap{position:relative;width:min(400px,100%);z-index:1;animation:lfIn .34s ease-out both}
+  @keyframes lfIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* 品牌 */
+  .lf-brand{display:flex;align-items:center;gap:11px;margin:0 0 22px;user-select:none}
+  .lf-mark{width:44px;height:37px;flex:none;transform:rotate(-7deg);color:var(--fg);
+    filter:drop-shadow(0 0 7px rgba(255,0,60,.45))}
+  .lf-word{
+    font-family:"Arial Black","Avenir Next Condensed","Segoe UI",sans-serif;
+    font-style:italic;font-weight:900;font-size:22px;line-height:1;letter-spacing:.015em;
+    text-shadow:2px 0 0 rgba(0,229,255,.16),-2px 0 0 rgba(255,0,60,.32);
+  }
+  .lf-word b{color:var(--accent);text-shadow:0 0 10px rgba(255,0,60,.55)}
+  .lf-sub{font-size:9.5px;letter-spacing:.34em;color:var(--muted);margin-top:4px}
+
+  .lf-card{
+    background:linear-gradient(180deg,#0f1217,#0b0d11);
+    border:1px solid var(--line);border-radius:14px;
+    padding:22px 22px 18px;box-shadow:0 22px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.015) inset;
+  }
+  .lf-t{font-size:15px;font-weight:600;margin:0 0 3px}
+  .lf-d{font-size:12px;color:var(--muted);margin:0 0 18px;line-height:1.7}
+
+  .lf-f{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}
+  .lf-f label{font-size:12px;color:var(--muted)}
+  .lf-in{position:relative;display:flex;align-items:center}
+  .lf-in svg{position:absolute;left:12px;width:15px;height:15px;color:#5b6675;pointer-events:none}
+  input[type=text],input[type=password]{
+    width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;
+    color:var(--fg);padding:11px 40px 11px 36px;font-size:14px;outline:none;
+    transition:border-color .15s,box-shadow .15s;font-family:inherit;
+  }
+  input[type=text]:focus,input[type=password]:focus{
+    border-color:var(--accent-line);box-shadow:0 0 0 3px rgba(255,0,60,.1)
+  }
+  input::placeholder{color:#5b6675}
+  .lf-eye{
+    position:absolute;right:6px;background:transparent;border:0;color:#5b6675;
+    padding:6px;border-radius:6px;cursor:pointer;line-height:0
+  }
+  .lf-eye:hover{color:var(--fg);background:rgba(255,255,255,.04)}
+
+  .lf-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 16px}
+  .lf-chk{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;user-select:none}
+  .lf-chk input{width:14px;height:14px;accent-color:var(--accent);cursor:pointer}
+  .lf-note{font-size:11.5px;color:#4d5663}
+
+  button.lf-go{
+    width:100%;padding:11px 14px;border-radius:9px;border:1px solid var(--accent);
+    background:linear-gradient(180deg,var(--accent),#d40031);color:#fff;
+    font-size:14px;font-weight:600;font-family:inherit;letter-spacing:.04em;cursor:pointer;
+    transition:filter .15s,transform .06s;
+  }
+  button.lf-go:hover{filter:brightness(1.08)}
+  button.lf-go:active{transform:translateY(1px)}
+  button.lf-go:disabled{opacity:.6;cursor:default;filter:none;transform:none}
+
+  .lf-err{
+    display:none;margin:0 0 13px;padding:9px 12px;border-radius:8px;font-size:12.5px;
+    background:#25070d;border:1px solid #5c1524;color:#ff9aa8;line-height:1.6
+  }
+  .lf-err.show{display:block;animation:lfIn .2s ease-out}
+  .lf-hint{
+    display:none;margin:0 0 14px;padding:10px 12px;border-radius:8px;font-size:12px;
+    background:#241d0c;border:1px solid #4a3a12;color:#e7c766;line-height:1.7
+  }
+  .lf-hint.show{display:block}
+  .lf-hint code{
+    font-family:"Consolas","Courier New",monospace;background:rgba(255,255,255,.07);
+    padding:1px 6px;border-radius:5px;color:#ffe9a8
+  }
+  .lf-foot{
+    display:flex;align-items:center;gap:8px;margin-top:18px;
+    font-size:10.5px;color:#4b5460;font-family:"Consolas","Courier New",monospace;letter-spacing:.06em
+  }
+  .lf-foot .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+  .lf-foot span:last-child{margin-left:auto}
+</style>
+</head>
+<body>
+<div class="lf-wrap">
+  <div class="lf-brand">
+    <span class="lf-mark" aria-hidden="true">
+      <svg viewBox="0 0 46 38">
+        <rect x="2.6" y="2.6" width="40.8" height="32.8" rx="3.5" fill="rgba(255,0,60,.05)" stroke="currentColor" stroke-width="2.6"/>
+        <circle cx="9.6" cy="9.8" r="1.9" fill="currentColor"/>
+        <circle cx="9.6" cy="19" r="1.9" fill="currentColor"/>
+        <circle cx="9.6" cy="28.2" r="1.9" fill="currentColor"/>
+        <path d="M20.5 11.5L34 19l-13.5 7.5z" fill="#ff003c"/>
+      </svg>
+    </span>
+    <div>
+      <div class="lf-word">EPISODE<b>404</b></div>
+      <div class="lf-sub">剧情存档计划</div>
+    </div>
+  </div>
+
+  <form class="lf-card" id="lfForm" autocomplete="on">
+    <h1 class="lf-t">登录</h1>
+    <p class="lf-d">这个工具只给本机授权的人用。登录后才能解析、下载和改设置。</p>
+
+    <div class="lf-hint" id="lfHint"></div>
+    <div class="lf-err" id="lfErr"></div>
+
+    <div class="lf-f">
+      <label for="lfUser">用户名</label>
+      <div class="lf-in">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg>
+        <input type="text" id="lfUser" name="username" placeholder="admin" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+      </div>
+    </div>
+
+    <div class="lf-f">
+      <label for="lfPass">口令</label>
+      <div class="lf-in">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.2 10.5V8a3.8 3.8 0 017.6 0v2.5"/></svg>
+        <input type="password" id="lfPass" name="password" placeholder="至少 6 位" autocomplete="current-password" required>
+        <button type="button" class="lf-eye" id="lfEye" title="显示口令" aria-label="显示口令">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="lf-row">
+      <label class="lf-chk"><input type="checkbox" id="lfRemember" checked>记住我（7 天）</label>
+      <span class="lf-note">关掉浏览器即退出</span>
+    </div>
+
+    <button class="lf-go" id="lfGo" type="submit">进入档案库</button>
+  </form>
+
+  <div class="lf-foot">
+    <span class="dot"></span>
+    <span id="lfHost">127.0.0.1</span>
+    <span>构建 __BUILD__</span>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+// 只接受站内地址，避免 ?from=//evil.com 这类跳转
+const _from = qs.get('from') || '/';
+const BACK = (_from.charAt(0) === '/' && _from.charAt(1) !== '/') ? _from : '/';
+
+$('lfHost').textContent = location.host || '127.0.0.1';
+
+/* 口令显示/隐藏 */
+$('lfEye').onclick = () => {
+  const p = $('lfPass');
+  const show = p.type === 'password';
+  p.type = show ? 'text' : 'password';
+  $('lfEye').title = show ? '隐藏口令' : '显示口令';
+  p.focus();
+};
+
+/* 初始提示：只提示「仍是首次初始化」，口令只在启动终端/日志里打印一次，接口不回显 */
+(async () => {
+  try{
+    const r = await fetch('/api/login-info', {cache:'no-store'});
+    const j = await r.json();
+    if(j && j.first){
+      $('lfHint').innerHTML =
+        '首次运行，管理员是 <code>' + j.defaultUser + '</code>，初始口令在启动服务的终端 / 日志里（只打印一次）。' +
+        '登录后请在「用户管理」里改掉，这个提示就会消失。';
+      $('lfHint').classList.add('show');
+    }
+    if(!j || !j.userCount){
+      $('lfHint').innerHTML = '还没有任何账号。启动服务时它会自动建一个管理员，先看服务窗口里打印的初始口令。';
+      $('lfHint').classList.add('show');
+    }
+  }catch(e){ /* 服务刚起来还没就绪，安静忽略 */ }
+})();
+
+function showErr(t){
+  const el = $('lfErr');
+  el.textContent = t;
+  el.classList.add('show');
+}
+
+$('lfForm').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const u = ($('lfUser').value || '').trim();
+  const p = $('lfPass').value || '';
+  if(!u || !p){ showErr('用户名和口令都要填'); return; }
+  const btn = $('lfGo');
+  btn.disabled = true;
+  btn.textContent = '验证中…';
+  $('lfErr').classList.remove('show');
+  const body = JSON.stringify({u, p, remember: $('lfRemember').checked ? '1' : ''});
+  // 本地服务会在后台自动重启（守护每 5 秒探一次），重启那几秒连不上是正常的。
+  // 所以网络层失败先自己重试 3 次（约 4 秒），不要一上来就把「Failed to fetch」甩给用户。
+  let j = null, netErr = null;
+  for(let attempt = 0; attempt < 3; attempt++){
+    try{
+      const r = await fetch('/api/login', {
+        method:'POST', cache:'no-store',
+        headers:{'Content-Type':'application/json'},
+        body
+      });
+      j = await r.json().catch(() => ({ok:false, msg:'响应解析失败（HTTP ' + r.status + '）'}));
+      netErr = null;
+      break;
+    }catch(e){
+      netErr = e;
+      if(attempt < 2){
+        btn.textContent = '服务正在重启，重试中…';
+        await new Promise(res => setTimeout(res, 1200));
+      }
+    }
+  }
+  if(netErr){
+    showErr('连不上本地服务（' + (netErr.message || '网络中断') + '）。' +
+            '后台守护通常几秒内会把服务拉回来，稍等再点一次「进入档案库」即可。');
+    btn.disabled = false;
+    btn.textContent = '进入档案库';
+    return;
+  }
+  if(!j.ok){
+    showErr(j.msg || '登录失败');
+    btn.disabled = false;
+    btn.textContent = '进入档案库';
+    $('lfPass').focus();
+    $('lfPass').select();
+    return;
+  }
+  btn.textContent = '进去了…';
+  location.replace(BACK);
+};
+
+/* 上次登录失败后回到页面，用户名还在，省得重敲 */
+try{
+  if(!$('lfUser').value) $('lfUser').focus();
+}catch(e){}
+</script>
+</body>
+</html>

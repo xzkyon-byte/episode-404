@@ -1,0 +1,43 @@
+[Unit]
+Description=dramlyx downloader (python)
+Documentation=file:/opt/dramlyx/pyserver/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dramlyx
+Group=dramlyx
+WorkingDirectory=/opt/dramlyx/pyserver
+EnvironmentFile=/opt/dramlyx/deploy/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=TZ=Asia/Shanghai
+# 用 /usr/bin/env 找 python3，避免不同发行版路径不一（/usr/bin 与 /usr/local/bin）
+ExecStart=/usr/bin/env python3 -u /opt/dramlyx/pyserver/run.py
+
+# 挂了自动起来。这是「服务突然打不开」的解药：
+# 之前挂在 agent 后台任务里，进程被回收就再也没人拉起。
+Restart=always
+RestartSec=3
+
+# 一部剧下落时几十个连接 + 大文件，句柄别卡在默认 1024
+LimitNOFILE=65535
+# 给点余量：解 1080p 去水印时 ffmpeg 会吃几百 MB
+# install.sh 会按本机内存自动改写这个值（1G 小机给 1G，4G 以上给 2G）
+MemoryMax=2G
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=dramlyx
+
+# 只允许写数据目录和下载目录，代码目录保持只读
+# （里面存着 auth.json / 令牌，被改就等于泄露）
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/dramlyx /srv/dramas
+
+[Install]
+WantedBy=multi-user.target

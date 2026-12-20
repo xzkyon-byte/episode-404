@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>cover probe</title>
+<body style="background:#111;color:#eee;font:14px monospace;padding:16px">
+<div id="out">loading…</div>
+<script>
+(async () => {
+  const r = await fetch('/api/free?ch=dramlyx').then(r=>r.json());
+  const items = (r.items||[]).slice(0,24);
+  let ok=0, err=0, errs=[];
+  await Promise.all(items.map(it => new Promise(res => {
+    const img = new Image();
+    const u = '/api/cover?ch=dramlyx&id='+encodeURIComponent(it.id)+'&u='+encodeURIComponent(it.cover);
+    img.onload = () => { if(img.naturalWidth>0) ok++; else {err++; errs.push('zero-width');} res(); };
+    img.onerror = () => { err++; errs.push(it.title.slice(0,18)); res(); };
+    img.src = u;
+  })));
+  document.getElementById('out').textContent =
+    'loaded=' + ok + ' failed=' + err + (errs.length ? ' | ' + errs.slice(0,6).join(' , ') : '');
+  document.title = 'PROBE ok=' + ok + ' fail=' + err;
+})();
+</script>

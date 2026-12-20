@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 96" width="430" height="96" role="img" aria-label="EPISODE 404">
+  <g transform="rotate(-7 39 42)">
+    <rect x="12" y="22" width="54" height="40" rx="7" fill="none" stroke="#e8edf2" stroke-width="5"/>
+    <path d="M33 32 L33 52 L51 42 Z" fill="#ff003c"/>
+  </g>
+  <text x="86" y="54" font-family="Arial Black, Arial, Helvetica, sans-serif" font-size="39" font-weight="900" font-style="italic" letter-spacing="0.5" fill="#e8edf2">EPISODE<tspan fill="#ff003c" dx="10">404</tspan></text>
+  <text x="90" y="77" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="5.5" fill="#7c8794">DRAMA ARCHIVE</text>
+</svg>

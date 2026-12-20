@@ -1,0 +1,28 @@
+# 只在 Docker 构建上下文里排除，不影响本地运行。
+# 注意：Dockerfile 只 COPY pyserver/ 和 web/index.html，
+# 这里主要是不让 tools/（几十 MB 的 ffmpeg）、数据文件和令牌进入构建上下文。
+
+tools/
+docs/
+downloads/
+deploy/data/
+
+# 数据与令牌：绝不能烤进镜像
+web/library.json
+web/library.bak.json
+web/downloads.json
+web/auth.json
+web/settings.json
+web/catalog/
+web/hot_last_*.json
+web/_seen_*.json
+web/desc_bak/
+
+**/__pycache__
+**/*.pyc
+_*.html
+_*.ts
+_*.m3u8
+_*.url
+_*.bin
+*.log

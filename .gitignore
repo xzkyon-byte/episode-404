@@ -1,0 +1,48 @@
+# ============================================================
+# 运行时数据 / 用户数据 / 凭据 —— 绝不提交（新电脑上由程序首次运行生成或人工迁移）
+# ============================================================
+web/auth.json
+web/users.json
+web/settings.json
+web/sites.json
+web/sitesync.json
+web/library.json
+web/library.bak.json
+web/library.json.bak_lang2
+web/downloads.json
+web/gone.json
+web/limit.json
+web/dates_yourchannel.json
+web/automations.json
+web/automation_logs/
+web/hot_last_*.json
+web/hot_new_narto.json
+web/narto_daily/
+web/desc_bak/
+web/catalog/
+web/_probe/
+web/_all.json
+web/_cat_probe.json
+web/_watchdog_state.json
+web/_*.log
+web/*.log
+web/*.pid
+
+# 日志、字节码缓存、运行期检查文件
+pyserver/run.out.log
+pyserver/run.err.log
+pyserver/_chk/
+**/__pycache__/
+*.pyc
+*.pyo
+
+# 大体积第三方二进制 / 模型：用 scripts/fetch_deps.py 按需下载
+_docker/
+tools/ffmpeg/
+models/
+
+# ---- 开源仓库补充 ----
+.env
+deploy/.env
+web/_cdpprof/
+.DS_Store
