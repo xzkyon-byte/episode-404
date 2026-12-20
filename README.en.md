@@ -13,6 +13,7 @@
 <p align="center">
   <a href="#quick-start"><img src="https://img.shields.io/badge/Python-3.9%2B-0a84ff?style=flat-square" alt="Python 3.9+"></a>
   <a href="#quick-start"><img src="https://img.shields.io/badge/dependencies-0%20(stdlib)-5e5ce6?style=flat-square" alt="Zero third-party dependencies"></a>
+  <a href="#companion-project">Companion Project</a> ·
   <a href="#feature-matrix"><img src="https://img.shields.io/badge/channels-3-0a84ff?style=flat-square" alt="3 channels"></a>
   <a href="#feature-matrix"><img src="https://img.shields.io/badge/catalog-660k%20entries-5e5ce6?style=flat-square" alt="660k catalog entries"></a>
   <a href="#deployment"><img src="https://img.shields.io/badge/deploy-Docker%20%7C%20systemd%20%7C%20Windows-111827?style=flat-square" alt="Deployment options"></a>
@@ -45,6 +46,10 @@ Unlike a one-off script, the project is designed around **portable deployments a
 <p align="center">
   <img src="docs/readme/preview.png" alt="EPISODE 404 console preview" width="860">
 </p>
+
+## Companion Project
+
+Want a real site to show what you have archived? The companion repository **[LIN.CRAZY DORAMA](https://github.com/xzkyon-byte/lin-crazy-dorama)** is an independent Next.js 16 short-drama website: storefront browsing / search / details / playback, a minimal admin console, a local catalog and publication-contract ingestion. It can receive drama events pushed from EPISODE 404 (unpublished drafts by default, published manually) or run completely standalone — each repo deploys on its own with no shared data, and together they form a full "collect & archive + stream on a site" stack.
 
 ## Core Capabilities
 

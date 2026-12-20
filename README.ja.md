@@ -13,6 +13,7 @@
 <p align="center">
   <a href="#クイックスタート"><img src="https://img.shields.io/badge/Python-3.9%2B-0a84ff?style=flat-square" alt="Python 3.9+"></a>
   <a href="#クイックスタート"><img src="https://img.shields.io/badge/dependencies-0%20(stdlib)-5e5ce6?style=flat-square" alt="外部依存なし"></a>
+  <a href="#関連プロジェクト">関連プロジェクト</a> ·
   <a href="#機能マトリクス"><img src="https://img.shields.io/badge/channels-3-0a84ff?style=flat-square" alt="3 チャネル"></a>
   <a href="#機能マトリクス"><img src="https://img.shields.io/badge/catalog-66%20万件-5e5ce6?style=flat-square" alt="カタログ 66 万件"></a>
   <a href="#デプロイ"><img src="https://img.shields.io/badge/deploy-Docker%20%7C%20systemd%20%7C%20Windows-111827?style=flat-square" alt="デプロイ方法"></a>
@@ -45,6 +46,10 @@ EPISODE 404（リポジトリ名 `episode-404`、社内では「ショートド�
 <p align="center">
   <img src="docs/readme/preview.png" alt="EPISODE 404 画面プレビュー" width="860">
 </p>
+
+## 関連プロジェクト
+
+収集・アーカイブしたコンテンツをすぐに見られるサイトにしたい場合は、関連リポジトリ **[LIN.CRAZY DORAMA](https://github.com/xzkyon-byte/lin-crazy-dorama)** をご利用ください。独立した Next.js 16 のショートドラマサイトで、フロントの閲覧 / 検索 / 詳細 / 再生、最小限の管理画面、ローカル劇庫、公開契約による取り込みを備えています。EPISODE 404 からプッシュされた作品イベントを受け取ることも（既定は非公開、運営が手動で公開）、404 なしで単独運用することもできます。2 つのリポジトリはそれぞれ独立してデプロイでき、データも共有しません。必要に応じて「収集・アーカイブ + サイト再生」の一式として組み合わせて使えます。
 
 ## コア機能
 

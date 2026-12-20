@@ -13,6 +13,7 @@
 <p align="center">
   <a href="#快速开始"><img src="https://img.shields.io/badge/Python-3.9%2B-0a84ff?style=flat-square" alt="Python 3.9+"></a>
   <a href="#快速开始"><img src="https://img.shields.io/badge/dependencies-0%20(stdlib)-5e5ce6?style=flat-square" alt="零第三方依赖"></a>
+  <a href="#配套项目">配套项目</a> ·
   <a href="#功能矩阵"><img src="https://img.shields.io/badge/channels-3-0a84ff?style=flat-square" alt="3 个渠道"></a>
   <a href="#功能矩阵"><img src="https://img.shields.io/badge/catalog-66%20万条-5e5ce6?style=flat-square" alt="目录 66 万条"></a>
   <a href="#部署"><img src="https://img.shields.io/badge/deploy-Docker%20%7C%20systemd%20%7C%20Windows-111827?style=flat-square" alt="部署方式"></a>
@@ -45,6 +46,10 @@ EPISODE 404（仓库名 `episode-404`，内部也叫「短剧下载器」）是�
 <p align="center">
   <img src="docs/readme/preview.png" alt="EPISODE 404 界面预览" width="860">
 </p>
+
+## 配套项目
+
+采集与归档之后，想让内容直接有一个可访问的站点？配套仓库 **[LIN.CRAZY DORAMA](https://github.com/xzkyon-byte/lin-crazy-dorama)** 是一套独立的 Next.js 16 短剧网站：前台浏览 / 搜索 / 详情 / 播放、最小运营后台、本地剧库与发布契约接入。它可以直接接收 EPISODE 404 推送的剧集事件（默认下架、人工发布），也可以脱离 404 独立运行——两个仓库各自部署、数据互不依赖，按需组合成「采集归档 + 站点播放」的一整套。
 
 ## 核心能力
 
