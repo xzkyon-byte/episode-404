@@ -7,6 +7,10 @@
 </p>
 
 <p align="center">
+  <b>简体中文</b> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a>
+</p>
+
+<p align="center">
   <a href="#快速开始"><img src="https://img.shields.io/badge/Python-3.9%2B-0a84ff?style=flat-square" alt="Python 3.9+"></a>
   <a href="#快速开始"><img src="https://img.shields.io/badge/dependencies-0%20(stdlib)-5e5ce6?style=flat-square" alt="零第三方依赖"></a>
   <a href="#功能矩阵"><img src="https://img.shields.io/badge/channels-3-0a84ff?style=flat-square" alt="3 个渠道"></a>
@@ -32,9 +36,9 @@
 
 ---
 
-EPISODE 404（仓库名 `episode-404`，内部也叫「短剧下载器」）是一套自托管的短剧采集与归档服务。它把原来散落在多个脚本里的能力收进一个网页后台和一套 Python 服务：**3 个来源渠道**（Dramlyx / Narto / YourChannel）的目录与取址、**66 万条**本地目录索引与抓新热、按集下载与 ffmpeg 转封装、档案库与同名剧跨渠道归并、账号权限、定时采集任务，以及可选的本地语种识别。
+EPISODE 404（仓库名 `episode-404`，内部也叫「短剧下载器」）是一套自托管的短剧采集与归档服务。它把原来散落在多个脚本里的能力收进一个网页后台和一套 Python 服务：**3 个来源渠道**（示例采集网 / Narto / YourChannel）的目录与取址、**66 万条**本地目录索引与抓新热、按集下载与 ffmpeg 转封装、档案库与同名剧跨渠道归并、账号权限、定时采集任务，以及可选的本地语种识别。
 
-和「写个脚本一把梭」不同，这个项目从设计上就是 **服务端可迁移、数据可带走** 优先：核心只依赖 Python 标准库 + ffmpeg，Windows 本机与 Linux 服务器跑同一套代码；页面、接口、数据文件格式完全一致。下载产物默认落在独立归档目录（可用 `DRAMLYX_OUT` 指定），不写进程序目录；真正的密钥、令牌、用户数据和目录快照都不进版本库。
+和「写个脚本一把梭」不同，这个项目从设计上就是 **服务端可迁移、数据可带走** 优先：核心只依赖 Python 标准库 + ffmpeg，Windows 本机与 Linux 服务器跑同一套代码；页面、接口、数据文件格式完全一致。下载产物默认落在独立归档目录（可用 `--out` 或环境变量指定），不写进程序目录；真正的密钥、令牌、用户数据和目录快照都不进版本库。
 
 > 现行主力是 **`pyserver/`（Python 版）**；`web/` + `scripts/*.ps1` 里的 PowerShell 版是历史实现，仍保留作为协议参考和旧数据兼容。部署到服务器请直接看 [`deploy/README.md`](deploy/README.md)。
 
@@ -46,7 +50,7 @@ EPISODE 404（仓库名 `episode-404`，内部也叫「短剧下载器」）是�
 
 ### 多来源渠道与统一目录
 
-- **Dramlyx**：主站免费池每小时轮换（`/api/free-pool`），AES-128 加密 HLS；支持令牌 / 账密自动续期，锁定集如实标记并跳过。
+- **示例采集网（默认渠道）**：主站免费池每小时轮换（`/api/free-pool`），AES-128 加密 HLS；支持令牌 / 账密自动续期，锁定集如实标记并跳过。
 - **Narto**：ReelShort 明文镜像站，目录约 66 万条（11 语种），支持 Hot / New 热榜采集；SSR 里 `play_url` 为空时走站点自己的 `refresh-source` 补源，不再误判为锁定。
 - **YourChannel**：匿名 API 可直取前 N 集，明文无水印；支持按语种、分类、热度在本地整库排序。
 - 前端侧栏按渠道切换；同名剧在档案库里跨渠道归并成一张卡片，可切换版本。
@@ -60,7 +64,7 @@ EPISODE 404（仓库名 `episode-404`，内部也叫「短剧下载器」）是�
 
 ### 抓新热与目录索引
 
-- 一键「抓新热」：Narto 抓 Hot / New 分栏，Dramlyx 取 `sort=hot` 前 N 页，YourChannel 取热度前 240；结果并进目录快照并生成当日日报。
+- 一键「抓新热」：Narto 抓 Hot / New 分栏，示例采集网取 `sort=hot` 前 N 页，YourChannel 取热度前 240；结果并进目录快照并生成当日日报。
 - 目录快照支持 `all` / `latest` / `hot` 三种排序、搜索、分页与已下架过滤；大快照带缓存，首页/翻页毫秒级。
 - 「抓全量」可重建整站目录（Narto 约 2.75 万页 / 66 万条，带续抓点）。
 
@@ -78,9 +82,9 @@ EPISODE 404（仓库名 `episode-404`，内部也叫「短剧下载器」）是�
 
 | 渠道 | 免费池 / 目录 | 加密与取址 | 备注 |
 |---|---|---|---|
-| `dramlyx` | `/api/free-pool` 每小时换批 | AES-128 HLS；无 KEY 的流判为诱饵拒绝 | 需要站点令牌或账密（在设置页填写，不进仓库） |
-| `narto` | 目录约 66 万条；Hot / New 各 7 页 | 明文 m3u8 / 直链 mp4；SSR 空源走 `refresh-source` 补源 | 只需要站点挑战 cookie，无需账号 |
-| `yourchannel` | 匿名 API，全集目录约 5700 部 | 明文 m3u8 | 免费判定 `serialNo < beginFeeNo` |
+| 示例采集网（默认渠道） | `/api/free-pool` 每小时换批 | AES-128 HLS；无 KEY 的流判为诱饵拒绝 | 需要站点令牌或账密（在设置页填写，不进仓库） |
+| Narto | 目录约 66 万条；Hot / New 各 7 页 | 明文 m3u8 / 直链 mp4；SSR 空源走 `refresh-source` 补源 | 只需要站点挑战 cookie，无需账号 |
+| YourChannel | 匿名 API，全集目录约 5700 部 | 明文 m3u8 | 免费判定 `serialNo < beginFeeNo` |
 
 ### 能力一览
 
@@ -119,16 +123,15 @@ python pyserver/run.py --port 8787 --out "D:/dramas"
 2. **看目录 / 免费池**：左侧切换渠道；顶部可按收录日期 / 热度排序、搜索、翻页。
 3. **解析下载**：粘贴剧目链接或 ID → 解析 → 选集下载；进度在「下载任务」。
 4. **抓新热**：点右上角「抓新热」；绿灯=今天跑过，红灯=没跑，黄灯闪=正在跑。首次使用可先「抓全量」建立目录快照。
-5. **配置令牌（Dramlyx）**：在设置页填写站点令牌或账密（只写入本机数据目录，不入库）。
+5. **配置令牌（示例采集网）**：在设置页填写站点令牌或账密（只写入本机数据目录，不入库）。
 
-> 数据目录默认是项目里的 `web/`（`auth.json`、`library.json`、`users.json`、`catalog/` 等）。想用干净数据目录或把数据放别处，设 `DRAMLYX_DATA`；归档目录用 `DRAMLYX_OUT` 或网页里选择。
+> 数据目录默认是项目里的 `web/`（`auth.json`、`library.json`、`users.json`、`catalog/` 等）；归档目录用 `--out` 指定或在网页里选择。想把数据目录放到别处、或配置代理 / 并发，设置 `deploy/env.example` 里列出的环境变量即可。
 
 ### Linux / 服务器最短路径
 
 ```bash
 sudo apt-get install -y python3 ffmpeg        # 或 dnf install python3 ffmpeg
-DRAMLYX_DATA=/var/lib/dramlyx DRAMLYX_OUT=/srv/dramas \
-  python3 pyserver/run.py --host 127.0.0.1 --port 8787
+python3 pyserver/run.py --host 127.0.0.1 --port 8787 --out /srv/dramas
 ```
 
 对外访问、Docker Compose、systemd、nginx、代理与排错见 [`deploy/README.md`](deploy/README.md)。
@@ -140,20 +143,20 @@ DRAMLYX_DATA=/var/lib/dramlyx DRAMLYX_OUT=/srv/dramas \
 | 模块 | 职责 |
 |---|---|
 | `pyserver/app/server.py` | HTTP 路由、鉴权、静态页、所有 `/api/*` |
-| `pyserver/app/channels/` | 渠道适配器：`dramlyx.py` / `narto.py` / `yourchannel.py` + 注册表 |
+| `pyserver/app/channels/` | 渠道适配器：默认采集渠道 / `narto.py` / `yourchannel.py` + 注册表 |
 | `pyserver/app/engine.py` | HLS 并发下载、AES 解密、本地 playlist、ffmpeg 转封装 |
 | `pyserver/app/catalog.py` | 目录快照、排序 / 搜索缓存、抓全量、下架标记 |
 | `pyserver/app/jobs.py` | 提取 / 下载 / 重试任务与进度 |
-| `pyserver/app/store.py` / `site.py` / `sites.py` | 档案库、Dramlyx 站点协议、站点同步 |
+| `pyserver/app/store.py` / `site.py` / `sites.py` | 档案库、采集站协议、站点同步 |
 | `pyserver/app/hotsync.py` / `tasks.py` | 抓新热、进程内定时任务 |
-| `pyserver/app/users.py` / `auth.py` | 账号与会话、Dramlyx 令牌 |
+| `pyserver/app/users.py` / `auth.py` | 账号与会话、采集站令牌 |
 | `pyserver/scripts/narto_daily.py` | Narto Hot/New 采集与日报 |
 | `scripts/lang_detect.py` | 本地语种识别（可选） |
 | `scripts/fetch_deps.py` | 下载 ffmpeg / whisper 模型（不进仓库的大文件） |
 | `scripts/smoke_test.py` | 离线冒烟验收（临时数据目录起服务 + 登录 + 核心接口） |
 | `web/index.html` / `login.html` | 前端单页与登录页 |
 | `deploy/` | Dockerfile、compose、install.sh、systemd、nginx、env.example |
-| `docs/` | 部署方案、协议报告、第三方许可说明 |
+| `docs/` | 部署方案、第三方许可说明 |
 
 ### 项目结构
 
@@ -169,10 +172,11 @@ episode-404/
 ├── tools/whisper/          # whisper.cpp Windows 可执行文件（4MB，随仓库提供）
 ├── models/                 # whisper 模型（gitignore，由 fetch_deps.py 下载）
 ├── deploy/                 # 部署脚本与说明
-├── docs/                   # 协议报告、部署方案、README 资源
+├── docs/                   # 部署方案、第三方许可说明、README 资源
 ├── _daemon.py              # Windows 后台守护（启动.cmd 调用）
 ├── 启动.cmd                # Windows 一键后台启动
-├── README.md               # 本文件
+├── README.md               # 本文件（简体中文）
+├── README.zh-TW.md / README.en.md / README.ja.md
 └── LICENSE                 # MIT
 ```
 
@@ -181,7 +185,7 @@ episode-404/
 - **默认登录**：`LOGIN=1` 时所有页面与 `/api/*`（除 ping / 登录 / 登录提示 / 封面等白名单）都要会话；角色分 `admin` / `operator` / `viewer`。
 - **无固定默认口令**：首次运行的管理员口令随机生成，只在启动终端 / 日志打印一次；`/api/login-info` 只返回「是否仍为初始状态」，绝不回显口令；哈希存储（PBKDF2-HMAC-SHA256，26 万轮 + 每人独立随机盐）。
 - **凭据不进仓库**：`web/auth.json`（站点令牌）、`web/users.json`（口令哈希与会话签名密钥）、`web/sites.json`（站点同步密钥）、`web/settings.json` 均被 `.gitignore` 排除；仓库里只有 `deploy/env.example` 占位。
-- **只下授权免费集**：锁定集标记并跳过，不绕过付费；Narto 的空 `play_url` 走站点自身播放器补源接口，不伪造来源。
+- **只下授权免费集**：锁定集标记并跳过，不绕过付费；采集站点的空 `play_url` 走站点自身播放器补源接口，不伪造来源。
 - **数据与隐私**：用户档案库、下载历史、目录快照、自动化日志默认只在本地；缺失字段不伪造（目录无数据时如实显示「已显示」而非总数）。
 - **单进程约束**：下载队列、抓取进度、调度器都在进程内存里，禁止多副本 / 多 worker；Windows 守护用单实例互斥锁。
 - **最小权限**：服务器模式可关闭 `/api/ls`、`/api/open`；`FS_ROOTS` 可限制网页浏览目录；上公网请设 `API_TOKEN` 并走反代 HTTPS。
@@ -203,16 +207,16 @@ python scripts/lang_detect.py --lib --dry     # 只看不改（需要已有档�
 - 冒烟脚本不访问外部站点、不下载、不改仓库数据；测试口令每次运行随机生成并通过 `ADMIN_PASS` 传给临时实例，结束自动清理临时目录。
 - 需要真实浏览器的验收用 `web/cdp-check.js`（Chrome 以 `--remote-debugging-port=9333` 启动后运行，见 `pyserver/CHANNELS.md`）。
 - 不要提交 `web/auth.json`、`web/users.json`、`web/library.json`、`web/catalog/` 等运行期文件；`.gitignore` 已覆盖。
-- 本地数据目录与归档目录分离：归档默认 `~/Videos/短剧`（Windows）或 `~/dramas`（Linux/macOS），可用 `--out` / `DRAMLYX_OUT` 覆盖。
+- 本地数据目录与归档目录分离：归档默认 `~/Videos/短剧`（Windows）或 `~/dramas`（Linux/macOS），可用 `--out` 覆盖。
 
 ## 部署
 
 - 推荐：单实例 + 仅监听 `127.0.0.1`，对外用 nginx / SSH 隧道 / Cloudflare Tunnel / Tailscale。
 - Docker：`cd deploy && cp env.example .env && docker compose up -d --build`。
 - systemd 一键：`sudo bash deploy/install.sh`（自动装 python3 / ffmpeg、建用户、装服务）。
-- 环境变量名（**不写值**，详见 `deploy/env.example` 与 `pyserver/README.md`）：`HOST`、`PORT`、`DRAMLYX_OUT`、`DRAMLYX_DATA`、`DRAMLYX_INDEX`、`DRAMLYX_TMP`、`FFMPEG_PATH`、`API_TOKEN`、`LOGIN`、`ADMIN_USER`、`ADMIN_PASS`、`SESSION_DAYS`、`SERVER_MODE`、`FS_BROWSE`、`FS_ROOTS`、`DRAMLYX_PUBLIC_BASE`、`DRAMLYX_SITE`、`DRAMLYX_UA`、`DL_CONCURRENCY`、`API_INTERVAL`、`NET_TIMEOUT`、`PROXY`、`PROXY_RULES`、`NO_PROXY`、`AUTO_SYNC_MINUTES`、`AUTO_SYNC_DOWNLOAD`、`TZ`、`WHISPER_MODEL`、`WHISPER_CLI`。
-- 备份：数据目录（默认 `web/` 或 `DRAMLYX_DATA`）+ 归档根目录；容器部署看 `deploy/README.md` 第 8 节。
-- 不要开多副本；不要把 `DRAMLYX_TMP` 指回 `/tmp`（tmpfs 可能吃满内存，或被定时清理）。
+- 环境变量（**不写值**）：监听（`HOST` / `PORT`）、访问口令（`API_TOKEN`）、登录与初始管理员（`LOGIN` / `ADMIN_USER` / `ADMIN_PASS` / `SESSION_DAYS`）、数据 / 归档 / 临时目录、ffmpeg 路径、出站代理（`PROXY` / `PROXY_RULES` / `NO_PROXY`）、并发与超时（`DL_CONCURRENCY` / `NET_TIMEOUT`）等；完整清单与默认值见 `deploy/env.example` 与 `pyserver/README.md`。
+- 备份：数据目录（默认 `web/`）+ 归档根目录；容器部署看 `deploy/README.md` 第 8 节。
+- 不要开多副本；不要把临时目录指回 `/tmp`（tmpfs 可能吃满内存，或被定时清理）。
 
 ## 文档
 
@@ -220,7 +224,6 @@ python scripts/lang_detect.py --lib --dry     # 只看不改（需要已有档�
 - [pyserver/README.md](pyserver/README.md) —— Python 版接口、账号、环境变量与已知限制
 - [pyserver/CHANNELS.md](pyserver/CHANNELS.md) —— 渠道协议与「加一个新渠道要改哪几处」
 - [docs/服务器部署改造方案.md](docs/服务器部署改造方案.md) —— 服务器化改造设计记录
-- [docs/dramlyx-hls-report.md](docs/dramlyx-hls-report.md) —— Dramlyx 链路与防护实测报告
 - [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md) —— 第三方组件与许可说明
 
 ## 作者与联系
